@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}"
+      lang="en">
+<head>
+    <title>Tender Details - Tender Aggregator</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Tender Details Card -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h2 class="h4 mb-0" th:text="${tender.title}">Tender Title</h2>
+                        <span th:class="'badge ' + 
+                            ${tender.status == 'Open' ? 'bg-success' : 
+                             tender.status == 'Closed' ? 'bg-secondary' : 'bg-info'}" 
+                              th:text="${tender.status}">
+                            Status
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <h5>Description</h5>
+                            <p class="mb-4" th:text="${tender.description}">Tender description goes here...</p>
+                            
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <h6 class="text-muted mb-1">Government Department</h6>
+                                        <p class="mb-0" th:text="${tender.governmentDepartment}">Department Name</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <h6 class="text-muted mb-1">Category</h6>
+                                        <p class="mb-0">
+                                            <span class="badge bg-primary" th:text="${tender.category}">Category</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <h6 class="text-muted mb-1">Estimated Value</h6>
+                                        <p class="mb-0" th:text="'$' + ${#numbers.formatDecimal(tender.estimatedValue, 1, 'COMMA', 2, 'POINT')}">$0.00</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <h6 class="text-muted mb-1">Location</h6>
+                                        <p class="mb-0">
+                                            <i class="fas fa-map-marker-alt me-1"></i>
+                                            <span th:text="${tender.location}">Location</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <h6 class="text-muted mb-1">Published On</h6>
+                                        <p class="mb-0" th:text="${#temporals.format(tender.publishDate, 'MMMM dd, yyyy')}">January 01, 2023</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <h6 class="text-muted mb-1">Deadline</h6>
+                                        <p class="mb-0" 
+                                           th:class="${#temporals.createNow().isAfter(tender.deadline) ? 'text-danger' : ''}"
+                                           th:text="${#temporals.format(tender.deadline, 'MMMM dd, yyyy')}">
+                                            January 31, 2023
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <h5>Requirements</h5>
+                                <div class="bg-light p-3 rounded" th:utext="${#strings.replace(
+                                    #strings.escapeXml(tender.requirements), 
+                                    T(java.lang.System).getProperty('line.separator'), 
+                                    '&lt;br/&gt;'
+                                )}">
+                                    Requirements will be listed here...
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex gap-2">
+                                <a href="/tenders" class="btn btn-outline-primary">
+                                    <i class="fas fa-arrow-left me-1"></i> Back to Tenders
+                                </a>
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#submitBidModal">
+                                    <i class="fas fa-paper-plane me-1"></i> Submit Bid
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Documents Section -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Documents</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group">
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <div>
+                                        <i class="far fa-file-pdf text-danger me-2"></i>
+                                        <span>Tender Document (PDF, 2.4 MB)</span>
+                                    </div>
+                                    <a href="#" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download me-1"></i> Download
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <div>
+                                        <i class="far fa-file-word text-primary me-2"></i>
+                                        <span>Application Form (DOCX, 1.2 MB)</span>
+                                    </div>
+                                    <a href="#" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download me-1"></i> Download
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <div>
+                                        <i class="far fa-file-excel text-success me-2"></i>
+                                        <span>Pricing Sheet (XLSX, 0.8 MB)</span>
+                                    </div>
+                                    <a href="#" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download me-1"></i> Download
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <!-- Matching Companies -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Matching Companies</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            <div th:each="company : ${matchingCompanies}" class="list-group-item">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" 
+                                             style="width: 40px; height: 40px; font-size: 1rem;">
+                                            <span th:text="${company.name.substring(0, 1)}">C</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="mb-0" th:text="${company.name}">Company Name</h6>
+                                        <small class="text-muted" th:text="${company.industry}">Industry</small>
+                                    </div>
+                                    <a th:href="@{/company-details(id=${company.id})}" class="btn btn-sm btn-outline-primary">
+                                        View
+                                    </a>
+                                </div>
+                            </div>
+                            <div th:if="${matchingCompanies.isEmpty()}" class="list-group-item text-center text-muted py-4">
+                                No matching companies found.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Important Dates -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Important Dates</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-primary"></div>
+                                <div class="timeline-content">
+                                    <h6 class="mb-1">Published</h6>
+                                    <p class="text-muted mb-0" th:text="${#temporals.format(tender.publishDate, 'MMMM dd, yyyy')}">January 01, 2023</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-warning"></div>
+                                <div class="timeline-content">
+                                    <h6 class="mb-1">Pre-bid Meeting</h6>
+                                    <p class="text-muted mb-0" th:text="${#temporals.format(tender.publishDate.plusDays(7), 'MMMM dd, yyyy')}">January 08, 2023</p>
+                                    <small class="text-muted">10:00 AM - 12:00 PM</small>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-danger"></div>
+                                <div class="timeline-content">
+                                    <h6 class="mb-1">Deadline for Queries</h6>
+                                    <p class="text-muted mb-0" th:text="${#temporals.format(tender.deadline.minusDays(14), 'MMMM dd, yyyy')}">January 17, 2023</p>
+                                    <small class="text-muted">5:00 PM</small>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-success"></div>
+                                <div class="timeline-content">
+                                    <h6 class="mb-1">Bid Submission Deadline</h6>
+                                    <p class="text-muted mb-0" th:text="${#temporals.format(tender.deadline, 'MMMM dd, yyyy')}">January 31, 2023</p>
+                                    <small class="text-muted">5:00 PM</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contact Information -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Contact Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6>Tender Authority</h6>
+                        <p class="mb-2" th:text="${tender.governmentDepartment}">Government Department</p>
+                        
+                        <h6 class="mt-3">Contact Person</h6>
+                        <p class="mb-1">Mr. John Doe</p>
+                        <p class="mb-1"><i class="fas fa-envelope me-2"></i> tender.contact@government.gov</p>
+                        <p class="mb-0"><i class="fas fa-phone me-2"></i> +1 (555) 123-4567</p>
+                        
+                        <hr>
+                        
+                        <h6>Office Address</h6>
+                        <address class="mb-0">
+                            123 Government Building,<br>
+                            <span th:text="${tender.location}">City</span>,<br>
+                            State, Country - 123456
+                        </address>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Submit Bid Modal -->
+        <div class="modal fade" id="submitBidModal" tabindex="-1" aria-labelledby="submitBidModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title" id="submitBidModalLabel">Submit Bid for <span th:text="${tender.title}"></span></h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form id="bidForm" th:action="#" method="post">
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="companyName" class="form-label">Company Name</label>
+                                    <input type="text" class="form-control" id="companyName" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="contactPerson" class="form-label">Contact Person</label>
+                                    <input type="text" class="form-control" id="contactPerson" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label">Email Address</label>
+                                    <input type="email" class="form-control" id="email" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone" class="form-label">Phone Number</label>
+                                    <input type="tel" class="form-control" id="phone" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="bidAmount" class="form-label">Bid Amount ($)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" class="form-control" id="bidAmount" 
+                                               th:attr="min=${tender.estimatedValue * 0.8}, max=${tender.estimatedValue * 1.2}" 
+                                               step="0.01" required>
+                                    </div>
+                                    <div class="form-text">
+                                        Expected range: 
+                                        <span th:text="'$' + ${#numbers.formatDecimal(tender.estimatedValue * 0.8, 1, 'COMMA', 2, 'POINT')} + ' - $' + ${#numbers.formatDecimal(tender.estimatedValue * 1.2, 1, 'COMMA', 2, 'POINT')}">
+                                            $400,000.00 - $600,000.00
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="completionTime" class="form-label">Proposed Completion Time</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="completionTime" min="1" value="6" required>
+                                        <span class="input-group-text">months</span>
+                                    </div>
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <label for="proposal" class="form-label">Proposal Summary</label>
+                                    <textarea class="form-control" id="proposal" rows="5" required></textarea>
+                                </div>
+                                <div class="col-12 mb-3">
+                                    <label for="documents" class="form-label">Supporting Documents</label>
+                                    <input class="form-control" type="file" id="documents" multiple>
+                                    <div class="form-text">Upload relevant documents (PDF, DOC, XLS, JPG, PNG, max 10MB each)</div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="termsAgreement" required>
+                                        <label class="form-check-label" for="termsAgreement">
+                                            I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">terms and conditions</a>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-1"></i> Submit Bid
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Terms & Conditions Modal -->
+        <div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="termsModalLabel">Terms and Conditions</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <h6>1. Bid Submission</h6>
+                        <p>All bids must be submitted before the deadline. Late submissions will not be considered under any circumstances.</p>
+                        
+                        <h6>2. Bid Validity</h6>
+                        <p>Bids must remain valid for a period of 90 days from the date of bid opening.</p>
+                        
+                        <h6>3. Bid Security</h6>
+                        <p>A bid security of 2% of the total bid amount is required and must be submitted along with the bid.</p>
+                        
+                        <h6>4. Evaluation Criteria</h6>
+                        <p>Bids will be evaluated based on technical compliance, price, and other criteria specified in the tender document.</p>
+                        
+                        <h6>5. Acceptance of Terms</h6>
+                        <p>By submitting a bid, the bidder agrees to all terms and conditions outlined in the tender document.</p>
+                        
+                        <div class="form-check mt-4">
+                            <input class="form-check-input" type="checkbox" id="termsAccepted">
+                            <label class="form-check-label" for="termsAccepted">
+                                I have read and agree to the terms and conditions
+                            </label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">I Understand</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div layout:fragment="scripts">
+        <script>
+            // Form submission handling
+            document.getElementById('bidForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Show success message
+                const successAlert = `
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Your bid has been submitted successfully!
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                `;
+                
+                // Close the modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('submitBidModal'));
+                modal.hide();
+                
+                // Show success message
+                const alertContainer = document.createElement('div');
+                alertContainer.innerHTML = successAlert;
+                document.querySelector('main').prepend(alertContainer);
+                
+                // Scroll to the top to show the alert
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                // Remove the alert after 5 seconds
+                setTimeout(() => {
+                    alertContainer.remove();
+                }, 5000);
+            });
+            
+            // Initialize tooltips
+            document.addEventListener('DOMContentLoaded', function() {
+                var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                    return new bootstrap.Tooltip(tooltipTriggerEl);
+                });
+            });
+        </script>
+    </div>
+</body>
+</html>

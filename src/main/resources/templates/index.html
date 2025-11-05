@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}"
+      lang="en">
+<head>
+    <title>Home - Tender Aggregator</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <!-- Hero Section -->
+        <div class="jumbotron bg-light p-5 rounded-lg m-3">
+            <h1 class="display-4">Welcome to TenderAggregator</h1>
+            <p class="lead">Your one-stop platform for discovering and matching government tenders with the right companies.</p>
+            <hr class="my-4">
+            <p>Find the perfect tender opportunities or discover companies that can help you win your next project.</p>
+            <a class="btn btn-primary btn-lg me-2" href="/tenders" role="button">Browse Tenders</a>
+            <a class="btn btn-outline-primary btn-lg" href="/companies" role="button">View Companies</a>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="row mb-4">
+            <div class="col-md-4 mb-3">
+                <div class="card text-white bg-success h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="card-title">Active Tenders</h5>
+                                <h2 class="mb-0" th:text="${tenders.size()}">0</h2>
+                            </div>
+                            <i class="fas fa-file-contract fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <a href="/tenders" class="text-white">View all tenders <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card text-white bg-info h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="card-title">Registered Companies</h5>
+                                <h2 class="mb-0" th:text="${companies.size()}">0</h2>
+                            </div>
+                            <i class="fas fa-building fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <a href="/companies" class="text-white">View all companies <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card text-white bg-warning h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h5 class="card-title">Categories</h5>
+                                <h2 class="mb-0" th:text="${categories.size()}">0</h2>
+                            </div>
+                            <i class="fas fa-tags fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <a href="/tenders" class="text-white">Browse by category <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Tenders -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Recent Tenders</h5>
+                <a href="/tenders" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    <a th:each="tender : ${tenders}" 
+                       th:href="@{/tender-details(id=${tender.id})}" 
+                       class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1" th:text="${tender.title}">Tender Title</h6>
+                            <small class="text-muted" th:text="${#temporals.format(tender.deadline, 'MMM dd, yyyy')}">Due Date</small>
+                        </div>
+                        <p class="mb-1" th:text="${#strings.abbreviate(tender.description, 100)}">Tender description...</p>
+                        <small class="text-muted">
+                            <span class="badge bg-primary me-2" th:text="${tender.category}">Category</span>
+                            <span class="me-2"><i class="fas fa-map-marker-alt me-1"></i> <span th:text="${tender.location}">Location</span></span>
+                            <span class="badge bg-success" th:text="'$' + ${#numbers.formatDecimal(tender.estimatedValue, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+                        </small>
+                    </a>
+                    <div th:if="${tenders.isEmpty()}" class="list-group-item text-center text-muted py-4">
+                        No tenders available at the moment.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Companies -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Featured Companies</h5>
+                <a href="/companies" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div th:each="company : ${companies}" class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 50px; height: 50px; font-size: 1.5rem;">
+                                        <span th:text="${company.name.substring(0, 1)}">C</span>
+                                    </div>
+                                    <div class="ms-3">
+                                        <h6 class="card-title mb-0" th:text="${company.name}">Company Name</h6>
+                                        <small class="text-muted" th:text="${company.industry}">Industry</small>
+                                    </div>
+                                </div>
+                                <p class="card-text" th:text="${#strings.abbreviate(company.description, 100)}">Company description...</p>
+                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                    <span th:each="category : ${company.categories}" 
+                                          class="badge bg-light text-dark border" 
+                                          th:text="${category}">Category</span>
+                                </div>
+                                <a th:href="@{/company-details(id=${company.id})}" class="btn btn-outline-primary btn-sm w-100">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div th:if="${companies.isEmpty()}" class="col-12 text-center text-muted py-4">
+                        No companies registered yet.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
